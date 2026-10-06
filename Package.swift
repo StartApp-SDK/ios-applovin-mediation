@@ -14,13 +14,13 @@ let package = Package(
     ],
     dependencies: [
         .appLovin,
-        .startApp
+        .startIO
     ],
     targets: [
         .target(
             name: "StartioApplovinMediation",
             dependencies: [
-                .StartApp,
+                .StartIOSDK,
                 .AppLovinSDK,
             ],
             path: "StartioApplovinMediation",
@@ -30,11 +30,11 @@ let package = Package(
 )
 
 extension Package.Dependency {
-    static let appLovin: Package.Dependency = .package(url: "https://github.com/AppLovin/AppLovin-MAX-Swift-Package.git", Version(12,0,0)..<Version(14,0,0))
-    static let startApp: Package.Dependency = .package(url: "https://github.com/StartApp-SDK/StartAppSDK-SwiftPackage.git", from: Version(4,14,0))
+    static let appLovin: Package.Dependency = .package(url: "https://github.com/AppLovin/AppLovin-MAX-Swift-Package.git", .upToNextMajor(from: "13.0.0"))
+    static let startIO: Package.Dependency = .package(url: "https://github.com/StartApp-SDK/StartAppSDK-SwiftPackage.git", .upToNextMajor(from: "4.15.0"))
 }
 
 extension Target.Dependency {
     static let AppLovinSDK: Target.Dependency = .product(name: "AppLovinSDK", package: "AppLovin-MAX-Swift-Package")
-    static let StartApp: Target.Dependency = .product(name: "StartApp", package: "StartAppSDK-SwiftPackage")
+    static let StartIOSDK: Target.Dependency = .product(name: "StartApp", package: "StartAppSDK-SwiftPackage")
 }
