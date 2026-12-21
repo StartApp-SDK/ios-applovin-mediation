@@ -5,7 +5,7 @@ import PackageDescription
 
 let package = Package(
     name: "StartioApplovinMediation",
-    platforms: [.iOS(.v12)],
+    platforms: [.iOS(.v13)],
     products: [
         // Products define the executables and libraries a package produces, and make them visible to other packages.
         .library(
@@ -31,7 +31,7 @@ let package = Package(
 
 extension Package.Dependency {
     static let appLovin: Package.Dependency = .package(url: "https://github.com/AppLovin/AppLovin-MAX-Swift-Package.git", .upToNextMajor(from: "13.0.0"))
-    static let startIO: Package.Dependency = .package(url: "https://github.com/StartApp-SDK/StartAppSDK-SwiftPackage.git", .upToNextMajor(from: "4.15.0"))
+    static let startIO: Package.Dependency = .package(url: "https://github.com/StartApp-SDK/StartAppSDK-SwiftPackage.git", .upToNextMajor(from: "5.0.0"))
 }
 
 extension Target.Dependency {

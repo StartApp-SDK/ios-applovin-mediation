@@ -22,6 +22,9 @@ NS_ASSUME_NONNULL_BEGIN
 @class STANativeAdPreferences;
 @protocol MAAdapterResponseParameters;
 
+/// Version of this adapter
+FOUNDATION_EXPORT NSString *const StartioAppLovinAdapterVersion;
+
 @interface StartioAppLovinExtras : NSObject
 
 - (instancetype)initWithParamsDictionary:(nullable NSDictionary *)params;

@@ -19,11 +19,10 @@
 #import "StartioAppLovinInterstitialAdapter.h"
 #import "StartioAppLovinRewardedAdapter.h"
 #import "StartioAppLovinNativeAdapter.h"
+#import "StartioAppLovinExtras.h"
 @import StartApp;
 
-static NSString * const kAdapterVersion = @"2.1.0";
-
-static NSString * const kAppIdKey = @"app_id";
+static NSString * const StartioAppLovinAppIdKey = @"app_id";
 
 @interface StartioAppLovinAdapter()<MAAdViewAdapter, MAInterstitialAdapter, MARewardedAdapter, MANativeAdAdapter>
 @property (nonatomic, strong) StartioAppLovinAdViewAdapter *adViewAdapter;
@@ -35,7 +34,7 @@ static NSString * const kAppIdKey = @"app_id";
 @implementation StartioAppLovinAdapter
 
 - (void)initializeWithParameters:(id<MAAdapterInitializationParameters>)parameters completionHandler:(nonnull void (^)(MAAdapterInitializationStatus, NSString * _Nullable))completionHandler {
-    NSString *appID = parameters.serverParameters[kAppIdKey];
+    NSString *appID = parameters.serverParameters[StartioAppLovinAppIdKey];
     if (appID.length != 0) {
         [self executeBlockOnMainThread:^{
             [self setupStartioSDKWithAppID:appID parameters:parameters];
@@ -60,7 +59,7 @@ static NSString * const kAppIdKey = @"app_id";
         }
     }];
     
-    [sdk enableMediationModeFor:@"AppLovin" version:kAdapterVersion];
+    [sdk enableMediationModeFor:@"AppLovin" version:StartioAppLovinAdapterVersion];
 }
 
 - (NSString *)SDKVersion {
@@ -72,7 +71,7 @@ static NSString * const kAppIdKey = @"app_id";
 }
 
 - (NSString *)adapterVersion {
-    return kAdapterVersion;
+    return StartioAppLovinAdapterVersion;
 }
 
 - (void)destroy {
