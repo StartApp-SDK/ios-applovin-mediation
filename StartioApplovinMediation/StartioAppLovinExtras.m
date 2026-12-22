@@ -76,8 +76,8 @@ static id typedValueForKey(NSDictionary *params, NSString *key, Class expectedCl
 
 @implementation StartioAppLovinExtras
 
-- (instancetype)initWithParamsDictionary:(nullable NSDictionary*)params {
-    if (self = [self init]) {
+- (instancetype)initWithAdapterResponseParameters:(nullable id<MAAdapterResponseParameters>)parameters {
+    if (self = [super init]) {
         _prefs = [[STANativeAdPreferences alloc] init];
         _prefs.adsNumber = 1;
         _prefs.autoBitmapDownload = NO;
@@ -85,7 +85,12 @@ static id typedValueForKey(NSDictionary *params, NSString *key, Class expectedCl
                                                                      adapterVersion:StartioAppLovinAdapterVersion
                                                                 mediationSdkVersion:[ALSdk version]];
         
-        [self parseParams:params];
+        [self parseParams:parameters.customParameters];
+        
+        NSString *placementId = [parameters.thirdPartyAdPlacementIdentifier stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        if (placementId.length > 0) {
+            _prefs.adTag = placementId;
+        }
     }
     return self;
 }
@@ -104,10 +109,6 @@ static id typedValueForKey(NSDictionary *params, NSString *key, Class expectedCl
     self.prefs.mainImageSize = imageSizeFromString(typedValueForKey(params, StartioAppLovinNativeImageSizeKey, NSString.class));
     
     self.prefs.iconSize = imageSizeFromString(typedValueForKey(params, StartioAppLovinNativeSecondaryImageSizeKey, NSString.class));
-}
-
-+ (nullable NSString *)placementIdFromAdapterResponseParameters:(nullable id<MAAdapterResponseParameters>)parameters {
-    return parameters.thirdPartyAdPlacementIdentifier.length > 0 ?  parameters.thirdPartyAdPlacementIdentifier : nil;
 }
 
 @end

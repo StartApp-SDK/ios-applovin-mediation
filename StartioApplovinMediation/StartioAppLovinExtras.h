@@ -27,8 +27,11 @@ FOUNDATION_EXPORT NSString *const StartioAppLovinAdapterVersion;
 
 @interface StartioAppLovinExtras : NSObject
 
-- (instancetype)initWithParamsDictionary:(nullable NSDictionary *)params;
-+ (nullable NSString *)placementIdFromAdapterResponseParameters:(nullable id<MAAdapterResponseParameters>)parameters;
+/// Reads custom parameters and the placement ID from AppLovin's response parameters.
+/// A non-empty third-party placement ID takes precedence over `adTag` from custom parameters.
+- (instancetype)initWithAdapterResponseParameters:(nullable id<MAAdapterResponseParameters>)parameters NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
 
 @property (nonatomic, getter=isVideo) BOOL video;
 @property (nonatomic, copy) STANativeAdPreferences* prefs;
