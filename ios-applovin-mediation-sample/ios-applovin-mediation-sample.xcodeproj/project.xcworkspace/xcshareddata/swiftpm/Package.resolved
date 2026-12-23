@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/AppLovin/AppLovin-MAX-Swift-Package.git",
       "state" : {
-        "revision" : "0694a05fc733ebf2fa256e92926a3eefb1f3c055",
-        "version" : "12.6.1"
+        "revision" : "02544c3400d228cce5718e22f71f8d02787ba91e",
+        "version" : "13.6.4"
       }
     },
     {
@@ -14,8 +14,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/StartApp-SDK/StartAppSDK-SwiftPackage.git",
       "state" : {
-        "revision" : "1a3743ea5c8197313c95ae4d0ca1757bb098b60e",
-        "version" : "4.10.5"
+        "revision" : "d0d388f796e6231a15c3fad7c49ca8dfe4373dcf",
+        "version" : "4.15.0"
       }
     }
   ],

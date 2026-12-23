@@ -27,11 +27,8 @@
 @implementation StartioAppLovinAdViewAdapter
 
 - (void)loadAdViewAdapterWithParameters:(id<MAAdapterResponseParameters>)parameters adFormat:(MAAdFormat *)adFormat andNotify:(id<MAAdViewAdapterDelegate>)delegate {
-    StartioAppLovinExtras *extras = [[StartioAppLovinExtras alloc] initWithParamsDictionary:parameters.customParameters];
+    StartioAppLovinExtras *extras = [[StartioAppLovinExtras alloc] initWithAdapterResponseParameters:parameters];
     STAAdPreferences *startAppAdPreferences = extras.prefs;
-    if (startAppAdPreferences.adTag.length == 0) {
-        startAppAdPreferences.adTag = [StartioAppLovinExtras placementIdFromAdapterResponseParameters:parameters];
-    }
     self.delegate = delegate;
     STABannerSize bannerSize;
     if (adFormat == MAAdFormat.banner) {

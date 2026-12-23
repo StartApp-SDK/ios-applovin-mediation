@@ -28,15 +28,12 @@
 
 @implementation StartioAppLovinNativeAdapter
 - (void)loadNativeAdForParameters:(id<MAAdapterResponseParameters>)parameters andNotify:(id<MANativeAdAdapterDelegate>)delegate {
-    StartioAppLovinExtras *extras = [[StartioAppLovinExtras alloc] initWithParamsDictionary:parameters.customParameters];
+    StartioAppLovinExtras *extras = [[StartioAppLovinExtras alloc] initWithAdapterResponseParameters:parameters];
     self.delegate = delegate;
     self.nativeAd = [[STAStartAppNativeAd alloc] init];
     STANativeAdPreferences *nativeAdPrefs = extras.prefs;
     nativeAdPrefs.adsNumber = 1;
     nativeAdPrefs.autoBitmapDownload = YES;
-    if (nativeAdPrefs.adTag.length == 0) {
-        nativeAdPrefs.adTag = [StartioAppLovinExtras placementIdFromAdapterResponseParameters:parameters];
-    }
     [self.nativeAd loadAdWithDelegate:self withNativeAdPreferences:nativeAdPrefs];
 }
 

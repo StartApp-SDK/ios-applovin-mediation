@@ -26,11 +26,8 @@
 
 @implementation StartioAppLovinInterstitialAdapter
 - (void)loadInterstitialAdForParameters:(id<MAAdapterResponseParameters>)parameters andNotify:(id<MAInterstitialAdapterDelegate>)delegate {
-    StartioAppLovinExtras *extras = [[StartioAppLovinExtras alloc] initWithParamsDictionary:parameters.customParameters];
+    StartioAppLovinExtras *extras = [[StartioAppLovinExtras alloc] initWithAdapterResponseParameters:parameters];
     STAAdPreferences *startAppAdPreferences = extras.prefs;
-    if (startAppAdPreferences.adTag.length == 0) {
-        startAppAdPreferences.adTag = [StartioAppLovinExtras placementIdFromAdapterResponseParameters:parameters];
-    }
     self.delegate = delegate;
     self.interstitialAd = [[STAStartAppAd alloc] init];
     [self.interstitialAd loadAdWithDelegate:self withAdPreferences:startAppAdPreferences];

@@ -18,37 +18,79 @@
 @import StartApp;
 @import AppLovinSDK;
 
-static NSString* const kInterstitialMode = @"interstitialMode";
-static NSString* const kAdTag = @"adTag";
-static NSString* const kMinCPM = @"minCPM";
-static NSString* const kMuteVideo = @"muteVideo";
-static NSString* const kNativeImageSize = @"nativeImageSize";
-static NSString* const kNativeSecondaryImageSize = @"nativeSecondaryImageSize";
+NSString *const StartioAppLovinAdapterVersion = @"3.0.0";
 
-static STANativeAdBitmapSize stringToBitmapSize(NSString* format) {
+static NSString* const StartioAppLovinMediationName = @"max";
+
+static NSString* const StartioAppLovinInterstitialModeKey = @"interstitialMode";
+static NSString* const StartioAppLovinAdTagKey = @"adTag";
+static NSString* const StartioAppLovinMinCPMKey = @"minCPM";
+static NSString* const StartioAppLovinMuteVideoKey = @"muteVideo";
+static NSString* const StartioAppLovinNativeImageSizeKey = @"nativeImageSize";
+static NSString* const StartioAppLovinNativeSecondaryImageSizeKey = @"nativeSecondaryImageSize";
+
+// legacy values keep the sizes the SDK sent for the matching STANativeAdBitmapSize
+static CGSize legacyImageSizeFromString(NSString *format) {
     if ([format isEqualToString:@"SIZE72X72"]) {
-        return SIZE_72X72;
+        return CGSizeMake(72, 72);
     } else if ([format isEqualToString:@"SIZE100X100"]) {
-        return SIZE_100X100;
+        return CGSizeMake(100, 100);
     } else if ([format isEqualToString:@"SIZE150X150"]) {
-        return SIZE_150X150;
+        return CGSizeMake(150, 150);
     } else if ([format isEqualToString:@"SIZE340X340"]) {
-        return SIZE_340X340;
+        return CGSizeMake(340, 340);
     } else if ([format isEqualToString:@"SIZE1200X628"]) {
-        return SIZE_1200X628;
+        return CGSizeMake(1198, 627);
     }
-    return SIZE_150X150;
+    return CGSizeZero;
+}
+
+static BOOL scanImageDimension(NSString *component, double *dimension) {
+    NSScanner *scanner = [NSScanner scannerWithString:component];
+    return [scanner scanDouble:dimension] && scanner.isAtEnd && isfinite(*dimension) && *dimension > 0;
+}
+
+// "WxH" (e.g. "1200x627") or a legacy "SIZE150X150" value; CGSizeZero when the value is not a valid size
+static CGSize imageSizeFromString(id value) {
+    if (![value isKindOfClass:NSString.class]) {
+        return CGSizeZero;
+    }
+    NSString *format = [(NSString *)value stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+    CGSize legacySize = legacyImageSizeFromString(format);
+    if (legacySize.width > 0 && legacySize.height > 0) {
+        return legacySize;
+    }
+    NSArray<NSString *> *components = [format.lowercaseString componentsSeparatedByString:@"x"];
+    double width = 0;
+    double height = 0;
+    if (components.count == 2 && scanImageDimension(components[0], &width) && scanImageDimension(components[1], &height)) {
+        return CGSizeMake(width, height);
+    }
+    return CGSizeZero;
+}
+
+static id typedValueForKey(NSDictionary *params, NSString *key, Class expectedClass) {
+    id value = params[key] ?: params[key.lowercaseString];
+    return [value isKindOfClass:expectedClass] ? value : nil;
 }
 
 @implementation StartioAppLovinExtras
 
-- (instancetype)initWithParamsDictionary:(nullable NSDictionary*)params {
-    if (self = [self init]) {
+- (instancetype)initWithAdapterResponseParameters:(nullable id<MAAdapterResponseParameters>)parameters {
+    if (self = [super init]) {
         _prefs = [[STANativeAdPreferences alloc] init];
         _prefs.adsNumber = 1;
         _prefs.autoBitmapDownload = NO;
+        _prefs.mediationAdapterInfo = [[STAMediationAdapterInfo alloc] initWithName:StartioAppLovinMediationName
+                                                                     adapterVersion:StartioAppLovinAdapterVersion
+                                                                mediationSdkVersion:[ALSdk version]];
         
-        [self parseParams:params];
+        [self parseParams:parameters.customParameters];
+        
+        NSString *placementId = [parameters.thirdPartyAdPlacementIdentifier stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        if (placementId.length > 0) {
+            _prefs.adTag = placementId;
+        }
     }
     return self;
 }
@@ -58,35 +100,15 @@ static STANativeAdBitmapSize stringToBitmapSize(NSString* format) {
         return;
     }
     
-    if (params[kInterstitialMode]) {
-        self.video = [params[kInterstitialMode] isEqualToString:@"VIDEO"];
-    }
+    self.video = [typedValueForKey(params, StartioAppLovinInterstitialModeKey, NSString.class) isEqualToString:@"VIDEO"];
     
-    if (params[kAdTag]) {
-        self.prefs.adTag = params[kAdTag];
-    }
+    self.prefs.adTag = typedValueForKey(params, StartioAppLovinAdTagKey, NSString.class);
     
-    if (params[kMinCPM]) {
-        self.prefs.minCPM = [params[kMinCPM] doubleValue];
-    }
+    self.prefs.minCPM = [(typedValueForKey(params, StartioAppLovinMinCPMKey, NSString.class) ?: typedValueForKey(params, StartioAppLovinMinCPMKey, NSNumber.class)) doubleValue];
     
-    if (params[kMuteVideo]) {
-        // TODO: needs to implement in the sdk STAAdPreferences
-        // self.prefs.muteVideo = [params[kMuteVideo] boolValue];
-    }
+    self.prefs.mainImageSize = imageSizeFromString(typedValueForKey(params, StartioAppLovinNativeImageSizeKey, NSString.class));
     
-    if (params[kNativeImageSize]) {
-        self.prefs.primaryImageSize = stringToBitmapSize(params[kNativeImageSize]);
-    }
-    
-    if (params[kNativeSecondaryImageSize]) {
-        self.prefs.secondaryImageSize = stringToBitmapSize(params[kNativeSecondaryImageSize]);
-    }
-}
-
-+ (nullable NSString *)placementIdFromAdapterResponseParameters:(nullable id<MAAdapterResponseParameters>)parameters {
-    
-    return parameters.adUnitIdentifier.length > 0 ?  parameters.adUnitIdentifier : nil;
+    self.prefs.iconSize = imageSizeFromString(typedValueForKey(params, StartioAppLovinNativeSecondaryImageSizeKey, NSString.class));
 }
 
 @end
