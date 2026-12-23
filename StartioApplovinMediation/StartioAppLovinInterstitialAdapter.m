@@ -30,7 +30,12 @@
     STAAdPreferences *startAppAdPreferences = extras.prefs;
     self.delegate = delegate;
     self.interstitialAd = [[STAStartAppAd alloc] init];
-    [self.interstitialAd loadAdWithDelegate:self withAdPreferences:startAppAdPreferences];
+    if (extras.video) {
+        [self.interstitialAd loadVideoAdWithDelegate:self withAdPreferences:startAppAdPreferences];
+    }
+    else {
+        [self.interstitialAd loadAdWithDelegate:self withAdPreferences:startAppAdPreferences];
+    }
 }
 
 - (void)showInterstitialAdForParameters:(id<MAAdapterResponseParameters>)parameters andNotify:(id<MAInterstitialAdapterDelegate>)delegate {
