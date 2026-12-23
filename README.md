@@ -43,7 +43,7 @@ The adapter is distributed via Swift Package Manager.
    ```
    https://github.com/StartApp-SDK/ios-applovin-mediation.git
    ```
-1. Set **Dependency Rule** to **Up to Next Major Version** starting from `3.0.0`.
+1. Set **Dependency Rule** to **Up to Next Major Version** starting from `3.0.1`.
 1. Add the `StartioApplovinMediation` library to your application target.
 
 ### Package.swift
@@ -52,7 +52,7 @@ Add the package to your dependencies:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/StartApp-SDK/ios-applovin-mediation.git", .upToNextMajor(from: "3.0.0"))
+    .package(url: "https://github.com/StartApp-SDK/ios-applovin-mediation.git", .upToNextMajor(from: "3.0.1"))
 ]
 ```
 

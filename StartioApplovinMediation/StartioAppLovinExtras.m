@@ -18,7 +18,7 @@
 @import StartApp;
 @import AppLovinSDK;
 
-NSString *const StartioAppLovinAdapterVersion = @"3.0.0";
+NSString *const StartioAppLovinAdapterVersion = @"3.0.1";
 
 static NSString* const StartioAppLovinMediationName = @"max";
 
